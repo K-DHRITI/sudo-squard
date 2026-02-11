@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>GruhaBuddy AI – Multi-Select & Final Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --primary: #6366f1;
+            --bg: #0b0e14;
+            --card: rgba(30, 41, 59, 0.9);
+            --error: #f43f5e;
+            --accent: #a855f7;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #0f172a;
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #2e1065, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        /* Page Utility Classes */
+        
+        .page {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .active {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .card {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin: 0 0 10px;
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        
+        input,
+        select {
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+        }
+        
+        .error-input {
+            border: 2px solid var(--error) !important;
+            animation: shake 0.3s;
+        }
+        
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-5px);
+            }
+            75% {
+                transform: translateX(5px);
+            }
+        }
+        
+        button {
+            cursor: pointer;
+            font-weight: bold;
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 5px;
+        }
+        
+        .btn-accent {
+            background: var(--accent);
+        }
+        /* Grid Selection Styles */
+        
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .room-opt {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px 10px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.3s;
+        }
+        /* THIS IS THE CSS THAT SHOWS SELECTION */
+        
+        .room-opt.selected {
+            border-color: var(--accent);
+            background: rgba(168, 85, 247, 0.2);
+            transform: scale(1.05);
+        }
+        /* 3D Editor Layout */
+        
+        .editor-container {
+            display: flex;
+            width: 95vw;
+            height: 80vh;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            width: 260px;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #threeContainer {
+            flex-grow: 1;
+            background: #000;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .furniture-btn {
+            background: #334155;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        
+        .furniture-btn:hover {
+            background: var(--primary);
+        }
+        /* Final Image Style */
+        
+        #finalAIImage {
+            width: 100%;
+            border-radius: 16px;
+            min-height: 300px;
+            background: #0a0a0a;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <div id="loginPage" class="page active">
+        <div class="card">
+            <h1>GruhaBuddy AI</h1>
+            <p style="text-align:center; color:#94a3b8">Welcome! Please enter your name to start.</p>
+            <input type="text" id="userNameInput" placeholder="Enter your name...">
+            <button onclick="handleLogin()">Begin Journey</button>
+        </div>
+    </div>
+
+    <div id="roomPage" class="page">
+        <div class="card">
+            <h1>Select Spaces</h1>
+            <p style="text-align:center; color:#94a3b8">Click multiple options to select them!</p>
+            <div class="rooms-grid">
+                <div class="room-opt" onclick="toggleRoom(this, 'Living Room')">🛋️<br>Living</div>
+                <div class="room-opt" onclick="toggleRoom(this, 'Bedroom')">🛏️<br>Bedroom</div>
+                <div class="room-opt" onclick="toggleRoom(this, 'Kitchen')">🍳<br>Kitchen</div>
+                <div class="room-opt" onclick="toggleRoom(this, 'Office')">💻<br>Office</div>
+                <div class="room-opt" onclick="toggleRoom(this, 'Dining Area')">🍽️<br>Dining</div>
+            </div>
+            <button onclick="checkRoomSelection()">Next</button>
+            <button class="btn-back" onclick="navigate('loginPage')">Back</button>
+        </div>
+    </div>
+
+    <div id="detailsPage" class="page">
+        <div class="card">
+            <h1>Final Details</h1>
+            <input type="text" id="dimenInput" placeholder="Total Size (e.g. 20x30 ft)">
+            <select id="styleInput">
+      <option value="">-- Select Overall Style --</option>
+      <option>Modern Luxury</option>
+      <option>Minimalist Zen</option>
+      <option>Industrial Loft</option>
+      <option>Bohemian Chic</option>
+    </select>
+            <button onclick="handleDetails()">Enter 3D Editor</button>
+            <button class="btn-back" onclick="navigate('roomPage')">Back</button>
+        </div>
+    </div>
+
+    <div id="designPage" class="page">
+        <div class="editor-container">
+            <div class="sidebar">
+                <h3>Items</h3>
+                <div class="furniture-btn" onclick="addObject('sofa')">Add Sofa</div>
+                <div class="furniture-btn" onclick="addObject('bed')">Add Bed</div>
+                <div class="furniture-btn" onclick="addObject('table')">Add Table</div>
+                <div class="furniture-btn" onclick="addObject('plant')">Add Plant</div>
+                <hr style="border:0; border-top:1px solid #444; margin:20px 0;">
+                <button onclick="generateAIRender()" class="btn-accent">GENERATE FINAL AI VIEW</button>
+                <button class="btn-back" onclick="navigate('detailsPage')">Back to Details</button>
+            </div>
+            <div id="threeContainer"></div>
+        </div>
+    </div>
+
+    <div id="resultPage" class="page">
+        <div class="card" style="max-width: 800px;">
+            <h1>Your Dream Design</h1>
+            <p style="text-align:center; color:#94a3b8">Here is the AI-generated view based on your selections.</p>
+            <img id="finalAIImage" src="" alt="Generating Image...">
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="location.reload()">Start New Project</button>
+                <button class="btn-back" onclick="navigate('designPage')">Back to Editor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State now holds an array for 'rooms'
+        let state = {
+            name: "",
+            rooms: [],
+            size: "",
+            style: ""
+        };
+        let scene, camera, renderer;
+
+        // --- Navigation Helper ---
+        function navigate(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+
+            //If navigating to editor, make sure 3D handles resize
+            if (pageId === 'designPage' && renderer) {
+                onWindowResize();
+            }
+        }
+
+        // --- PAGE 1 Logic ---
+        function handleLogin() {
+            const input = document.getElementById('userNameInput');
+            if (!input.value.trim()) {
+                input.classList.add('error-input');
+                return;
+            }
+            input.classList.remove('error-input');
+            state.name = input.value;
+            navigate('roomPage');
+        }
+
+        // --- PAGE 2 Logic (FIXED MULTI-SELECT) ---
+        function toggleRoom(el, roomName) {
+            // Check if the room is already selected
+            if (state.rooms.includes(roomName)) {
+                // If yes, remove it from the array (deselect)
+                state.rooms = state.rooms.filter(r => r !== roomName);
+                el.classList.remove('selected');
+            } else {
+                // If no, add it to the array (select)
+                state.rooms.push(roomName);
+                el.classList.add('selected');
+            }
+            console.log("Selected Rooms:", state.rooms); // Debugging
+        }
+
+        function checkRoomSelection() {
+            // Ensure at least one room is in the array
+            if (state.rooms.length === 0) {
+                alert("Please select at least one space to design!");
+                return;
+            }
+            navigate('detailsPage');
+        }
+
+        // --- PAGE 3 Logic ---
+        function handleDetails() {
+            const size = document.getElementById('dimenInput');
+            const style = document.getElementById('styleInput');
+            let valid = true;
+
+            if (!size.value) {
+                size.classList.add('error-input');
+                valid = false;
+            } else {
+                size.classList.remove('error-input');
+            }
+            if (!style.value) {
+                style.classList.add('error-input');
+                valid = false;
+            } else {
+                style.classList.remove('error-input');
+            }
+
+            if (valid) {
+                state.size = size.value;
+                state.style = style.value;
+                // Initialize 3D only once
+                if (!renderer) {
+                    init3DSpace();
+                }
+                navigate('designPage');
+            }
+        }
+
+        // --- PAGE 4 Logic (3D Editor) ---
+        function init3DSpace() {
+            const area = document.getElementById('threeContainer');
+            // Clean up previous scene if any
+            area.innerHTML = "";
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x111827); // Slightly lighter dark bg for 3D
+
+            camera = new THREE.PerspectiveCamera(75, area.clientWidth / area.clientHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({
+                antialias: true
+            });
+            renderer.setSize(area.clientWidth, area.clientHeight);
+            area.appendChild(renderer.domElement);
+
+            // Add basic floor
+            const floorGeo = new THREE.PlaneGeometry(20, 20);
+            const floorMat = new THREE.MeshStandardMaterial({
+                color: 0x1f2937,
+                side: THREE.DoubleSide
+            });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = Math.PI / 2;
+            scene.add(floor);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0x404040, 1.5);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+            dirLight.position.set(10, 20, 15);
+            scene.add(dirLight);
+
+            camera.position.set(0, 15, 25);
+            camera.lookAt(0, 0, 0);
+
+            renderLoop();
+            window.addEventListener('resize', onWindowResize, false);
+        }
+
+        function renderLoop() {
+            requestAnimationFrame(renderLoop);
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        function onWindowResize() {
+            if (camera && renderer) {
+                const area = document.getElementById('threeContainer');
+                camera.aspect = area.clientWidth / area.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(area.clientWidth, area.clientHeight);
+            }
+        }
+
+        function addObject(type) {
+            let geo, col, yPos = 0.5;
+            switch (type) {
+                case 'sofa':
+                    geo = new THREE.BoxGeometry(4, 1.5, 2);
+                    col = 0x6366f1;
+                    yPos = 0.75;
+                    break;
+                case 'bed':
+                    geo = new THREE.BoxGeometry(5, 1, 6);
+                    col = 0xa855f7;
+                    break;
+                case 'table':
+                    geo = new THREE.CylinderGeometry(2, 2, 1, 32);
+                    col = 0xf59e0b;
+                    break;
+                case 'plant':
+                    geo = new THREE.ConeGeometry(1, 3, 16);
+                    col = 0x22c55e;
+                    yPos = 1.5;
+                    break;
+            }
+            const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+                color: col
+            }));
+            // Random position on the floor
+            mesh.position.set((Math.random() - 0.5) * 15, yPos, (Math.random() - 0.5) * 15);
+            scene.add(mesh);
+        }
+
+        // --- PAGE 5 Logic (AI Generation & New Page) ---
+        function generateAIRender() {
+            // 1. Navigate to the new result page immediately showing a loading state
+            const finalImgElt = document.getElementById('finalAIImage');
+            // Set a placeholder or loading GIF while waiting
+            finalImgElt.src = "https://via.placeholder.com/800x600/0f172a/ffffff?text=AI+is+generating+your+image...";
+            navigate('resultPage');
+
+            // 2. Construct prompt combining multiple rooms
+            // state.rooms.join(' and ') converts ['Living', 'Kitchen'] to "Living and Kitchen"
+            const combinedRooms = state.rooms.join(' and ');
+            const prompt = `Realistic, high-quality interior design photograph of a combined ${combinedRooms}, designed in a ${state.style} style. Total space dimensions: ${state.size}. 8k render, cinematic lighting.`;
+
+            console.log("Generating with prompt:", prompt);
+
+            // 3. Generate URL and set image source
+            const encodedPrompt = encodeURIComponent(prompt);
+            // Using a random seed ensures a new image every time
+            const randomSeed = Math.floor(Math.random() * 10000);
+            const fullUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1280&height=720&nologo=true&seed=${randomSeed}`;
+
+            // Once the actual AI image loads, replace the placeholder
+            finalImgElt.onload = function() {
+                console.log("AI Image loaded successfully");
+            }
+            finalImgElt.src = fullUrl;
+        }
+    </script>
+</body>
+
+</html>
